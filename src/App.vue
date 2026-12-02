@@ -1,435 +1,744 @@
 <script setup>
 import {
+  ArrowDown,
+  ArrowRight,
   ArrowUp,
   ArrowUpRight,
+  BookOpen,
   BriefcaseBusiness,
+  Check,
+  CheckCheck,
+  ChevronRight,
   Code2,
-  Download,
+  ExternalLink,
   GitBranch,
   GraduationCap,
+  HeartHandshake,
+  Layers3,
+  LockKeyhole,
   Mail,
   MapPin,
   Menu,
+  Pencil,
   Phone,
+  ShieldCheck,
   Sparkles,
-  UserRound,
+  UsersRound,
+  Workflow,
   X,
-} from '@lucide/vue'
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
-import profileImage from './assets/profile.png'
-import HonorArchive from './components/HonorArchive.vue'
-import BinaryBackdrop from './components/BinaryBackdrop.vue'
-import HeroSignals from './components/HeroSignals.vue'
-import ParticleField from './components/ParticleField.vue'
-import { useInteractiveSurfaces } from './composables/useInteractiveSurfaces'
-
-const menuOpen = ref(false)
-const scrolled = ref(false)
-const scrollProgress = ref(0)
-const activeSection = ref('')
-useInteractiveSurfaces()
-let revealObserver
-
+} from "@lucide/vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import profileImage from "./assets/profile.png";
+import HonorArchive from "./components/HonorArchive.vue";
+import SectionHeading from "./components/SectionHeading.vue";
+import ContentEditor from "./components/ContentEditor.vue";
+import SystemVisual from "./components/SystemVisual.vue";
+import { resumeContent as content } from "./composables/useResumeContent";
+import { useInteractiveSurfaces } from "./composables/useInteractiveSurfaces";
+import { safeWebUrl } from "./data/editorSchema";
+useInteractiveSurfaces();
+const menuOpen = ref(false),
+  scrolled = ref(false),
+  activeSection = ref("#top"),
+  manageMode = ref(false);
+const editorRequest = ref(null),
+  activeProject = ref(null),
+  projectDialog = ref(null);
+const resumeUrl = `${import.meta.env.BASE_URL}黄钶卿-个人简历.pdf`;
+const illustrationUrl = `${import.meta.env.BASE_URL}images/ai-studio.webp`;
 const navItems = [
-  { label: '教育', href: '#education' },
-  { label: '工作', href: '#experience' },
-  { label: '项目', href: '#projects' },
-  { label: '技能', href: '#skills' },
-  { label: '荣誉', href: '#awards' },
-  { label: '自我评价', href: '#about' },
-]
-
-const education = [
-  {
-    period: '2025.09 - 2027.06',
-    school: '广东科技学院',
-    level: '本科 · 软件工程',
-    details: [
-      '本科阶段获第五届全国大学生技术创新创业大赛 AI 大模型应用赛道全国二等奖（任队长、统筹全栈开发）、第十一届全国应用型人才综合技能大赛 Web 前端开发二等奖、全国高校创新设计大赛东方设计奖二等奖。',
-      '任班长兼生活委员、新生带班党员及暑期“三下乡”负责人，承担班级管理、新生引导与社会实践项目的策划落地。',
-    ],
-  },
-  {
-    period: '2022.09 - 2025.06',
-    school: '广东科技学院',
-    level: '专科 · 计算机应用技术',
-    details: [
-      '获第六届传智杯全国 IT 技能大赛云计算大数据赛道省一等奖、全国大学生智慧供应链创新创业挑战赛三等奖，并多次获得校级优秀二等奖学金。',
-      '担任班级团支书，负责党团建设、青年大学习与班级思想引领，获评优秀学生共青团干部。',
-    ],
-  },
-  {
-    period: '2020.09 - 2022.09',
-    school: '中国人民解放军部队',
-    level: '服役 · 战士',
-    details: [
-      '曾获“体能王”“军事训练标兵”“内务整理标兵”等荣誉，在服役中形成纪律性、抗压能力与高效执行力。',
-    ],
-  },
-]
-
-const projects = [
-  {
-    period: '2026.05 - 2026.08',
-    name: 'SupplyMind',
-    subtitle: '多智能体驱动的供应链一体化智能管理平台',
-    description:
-      '以 Agent Orchestrator 为核心，面向制造与流通场景构建从自然语言任务到业务执行的协同平台。',
-    highlights: [
-      '拆分需求预测、补货、供应商比价、物流调度与风险预警 Agent，串联任务解析、规划、工具调用和结果汇总。',
-      '设计 A2A 消息总线及统一 Agent Adapter，接入 Claude、Codex、Gemini，支持注册路由、上下文传递、异常重试与状态管理。',
-      '将 FastAPI、SQLAlchemy、OR-Tools 与 ECharts 封装为 Agent 工具，并通过 JWT 隔离任务执行和业务数据访问权限。',
-    ],
-    stack: ['Python / FastAPI', 'SQLAlchemy', 'JWT', 'ECharts', 'OR-Tools', 'A2A', 'Agent Adapter'],
-    url: 'http://47.114.78.100/',
-  },
-  {
-    period: '2026.03 - 2026.06',
-    name: '智慧交通应急车辆调度平台',
-    subtitle: '任务状态机与应急调度闭环',
-    description:
-      '以任务状态机为调度决策内核，覆盖车辆审核、应急派单、任务处置与复核追溯。',
-    highlights: [
-      '将智能派单、路径规划、轨迹追踪和绿色通道管控封装为 Agent 可调用工具，支持事件触发式派单建议。',
-      '通过业务规则与状态机校验 Agent 或人工生成的候选方案，经人工复核后下发，保证可解释与可追溯。',
-      '集成腾讯地图 API，实现路径规划、车辆轨迹追踪和绿色通道管控。',
-    ],
-    stack: ['Spring Boot', 'MyBatis-Plus', 'MySQL', 'Vue 2', '微信小程序', '腾讯地图 API'],
-    url: 'http://8.138.45.255/',
-  },
-  {
-    period: '2026.02 - 2026.05',
-    name: '焊接缺陷检测及质量诊断系统',
-    subtitle: 'YOLO 视觉检测与多智能体协同',
-    description:
-      '基于 YOLO 与多智能体流程，将焊缝缺陷识别延伸到判级、根因分析、知识检索与返修工单生成。',
-    highlights: [
-      '以 LangGraph / LangChain 编排检测、判级、根因分析、知识检索和工单生成 Agent，形成质量诊断闭环。',
-      '结合 YOLOv8 / OpenCV 测量缺陷，利用 RAG、Milvus / FAISS 与长短期记忆提供领域知识和上下文。',
-      '引入人工复核、异常重试、主动学习与 MLOps，支持数据回流、模型发布和持续迭代。',
-    ],
-    stack: ['Spring Boot', 'FastAPI', 'Vue', 'YOLOv8', 'OpenCV', 'LangGraph', 'RAG', 'Milvus / FAISS'],
-    url: 'http://47.114.98.241/',
-  },
-]
-
-const skillGroups = [
-  {
-    title: '后端开发',
-    items: ['Java / Spring Boot / Python', '并发编程、文件 IO 与异常处理', 'Lambda 集合处理与微信小程序开发'],
-  },
-  {
-    title: 'AI 工程',
-    items: ['LangChain / Ollama / Spring AI', 'RAG 检索增强与 Agent 搭建', 'LLM 环境部署与 YOLO 目标检测'],
-  },
-  {
-    title: '前端技术',
-    items: ['Vue / TypeScript / Element UI', 'Vite / Webpack / Node.js', 'UML 建模与复杂交互实现'],
-  },
-  {
-    title: '数据库',
-    items: ['MySQL / Oracle / MongoDB / Redis', 'SQL 调优、索引优化与分库分表', '缓存穿透、击穿和雪崩防护'],
-  },
-  {
-    title: '中间件与网络',
-    items: ['Nginx / Zookeeper / Dubbo / RabbitMQ', 'OSI / TCP/IP 网络基础', '服务联调与基础网络排查'],
-  },
-  {
-    title: '工程与运维',
-    items: ['GitHub / Gitee 与 Git 工作流', '阿里云 / 宝塔环境搭建', '项目部署、维护与团队协作'],
-  },
-]
-
-const experience = [
-  {
-    title: 'AI 智能客服 Agent',
-    detail: '主导前端交互到后端知识库的开发，使用 LLM 与 RAG 完成语义检索、多轮对话 Prompt 与工单工作流。60% 问题即时自助处理，平均解决时长缩短至 1.5 小时，平台满意度由 81% 提升至 92%。',
-  },
-  {
-    title: '全栈数据闭环与业务重构',
-    detail: '从零搭建前端埋点、后端分析 API 与数据库，周均处理 500+ 条多模态反馈；借助大模型聚类分析高频痛点，推动前端与作业提交流程优化，模块使用率提升 35%，满意度由 7.2 分提升至 8.9 分。',
-  },
-  {
-    title: '组件化与工程部署',
-    detail: '独立开发并部署新手引导组件，抽象弹窗、步骤高亮与视频浮窗，落地“弹窗 + 图文 + 视频”三层方案；用户上手时长压缩至 3 分钟，操作失误率下降 62%，首周留存提升 28%。',
-  },
-  {
-    title: '需求对接与项目推进',
-    detail: '作为项目协同负责人对接客户与业务方，基于埋点、工单和调研数据拆解需求，输出全栈技术方案，推动跨团队评审、联调与自测，保障系统上线。',
-  },
-]
-
-const aboutPoints = [
-  {
-    title: '技术与学习力',
-    detail: '大学成绩稳居班级前 5%，多门课程 98 分以上，连年获校级奖学金。技术栈覆盖前后端与 AI 大模型，善用官方文档、GitHub 和 AI 工具独立解决复杂问题。',
-  },
-  {
-    title: '统筹与领导力',
-    detail: '多次担任项目负责人，大学期间带队斩获 5 项省奖、7 项国奖。历任专科团支书、本科班长兼生活委员及新生带班党员，具备跨团队沟通与项目推进能力。',
-  },
-  {
-    title: '责任感与服务意识',
-    detail: '退役军人，曾获“优秀教官”称号。策划并落地暑期“三下乡”社会实践，积极参与心理健康协会等公益志愿活动，累计服务 250+ 小时。',
-  },
-]
-
-const resumeUrl = `${import.meta.env.BASE_URL}黄钶卿-个人简历.pdf`
-
-function closeMenu() {
-  menuOpen.value = false
+  { label: "首页", href: "#top" },
+  { label: "项目", href: "#projects" },
+  { label: "AI 工程", href: "#ai" },
+  { label: "技能", href: "#skills" },
+  { label: "主修", href: "#courses" },
+  { label: "校园", href: "#campus" },
+  { label: "经历", href: "#education" },
+  { label: "荣誉", href: "#awards" },
+];
+const courseCount = computed(
+  () => new Set(content.value.courses.flatMap((x) => x.items)).size,
+);
+const icons = [Sparkles, Code2, ShieldCheck];
+const workIcons = [Sparkles, Layers3, Code2, UsersRound];
+function edit(section, item) {
+  editorRequest.value = { section, item };
 }
-
-function updateScrollState() {
-  scrolled.value = window.scrollY > 12
-  const scrollable = document.documentElement.scrollHeight - window.innerHeight
-  scrollProgress.value = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0
-  let current = ''
-  for (const item of navItems) {
-    const section = document.getElementById(item.href.slice(1))
-    if (section && section.getBoundingClientRect().top <= window.innerHeight * 0.4) current = item.href
+function published(value) {
+  content.value = value;
+}
+function updateScroll() {
+  scrolled.value = window.scrollY > 40;
+  let current = "#top";
+  for (const item of navItems.slice(1))
+    if (
+      document.getElementById(item.href.slice(1))?.getBoundingClientRect()
+        .top <= 150
+    )
+      current = item.href;
+  activeSection.value = current;
+}
+watch(activeProject, async (project) => {
+  if (project) {
+    await nextTick();
+    projectDialog.value?.showModal();
   }
-  activeSection.value = current
+});
+function closeProject() {
+  projectDialog.value?.close();
+  activeProject.value = null;
 }
-
 onMounted(() => {
-  updateScrollState()
-  window.addEventListener('scroll', updateScrollState, { passive: true })
-  window.addEventListener('resize', updateScrollState, { passive: true })
-
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('motion-ready')
-    revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible')
-          revealObserver.unobserve(entry.target)
-        }
-      })
-    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' })
-    document.querySelectorAll('[data-reveal]').forEach((element) => revealObserver.observe(element))
-  }
-
-  if (window.location.hash) {
-    nextTick(() => {
-      const target = document.querySelector(window.location.hash)
-      if (target) window.setTimeout(() => target.scrollIntoView(), 0)
-    })
-  }
-})
-
-onUnmounted(() => {
-  window.removeEventListener('scroll', updateScrollState)
-  window.removeEventListener('resize', updateScrollState)
-  revealObserver?.disconnect()
-  document.documentElement.classList.remove('motion-ready')
-})
+  window.addEventListener("scroll", updateScroll, { passive: true });
+  updateScroll();
+  if (location.hash)
+    nextTick(() =>
+      document.getElementById(location.hash.slice(1))?.scrollIntoView(),
+    );
+});
+onUnmounted(() => window.removeEventListener("scroll", updateScroll));
 </script>
 
 <template>
-  <BinaryBackdrop />
-  <ParticleField />
+  <div class="site-atmosphere" aria-hidden="true">
+    <div class="atmosphere-grid"></div>
+    <div class="atmosphere-network"></div>
+  </div>
   <header class="site-header" :class="{ 'is-scrolled': scrolled }">
-    <span class="scroll-progress" :style="{ transform: `scaleX(${scrollProgress})` }" aria-hidden="true"></span>
-    <a class="wordmark" href="#top" aria-label="返回顶部" @click="closeMenu">
-      <span>HKQ</span>
-      <span class="wordmark-name">黄钶卿</span>
-    </a>
-
+    <a class="wordmark" href="#top" aria-label="黄钶卿，返回首页"
+      >HKQ<span></span
+    ></a>
     <nav class="desktop-nav" aria-label="主要导航">
-      <a v-for="item in navItems" :key="item.href" :href="item.href" :aria-current="activeSection === item.href ? 'location' : undefined">{{ item.label }}</a>
+      <a
+        v-for="item in navItems"
+        :key="item.href"
+        :href="item.href"
+        :aria-current="activeSection === item.href ? 'location' : undefined"
+        >{{ item.label }}</a
+      >
     </nav>
-
-    <a class="header-action" :href="resumeUrl" download>
-      <Download :size="17" />
-      <span>下载简历</span>
-    </a>
-
-    <button class="menu-button" type="button" aria-label="切换导航菜单" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
-      <X v-if="menuOpen" :size="22" />
-      <Menu v-else :size="22" />
+    <a class="header-action" :href="resumeUrl" target="_blank" rel="noreferrer"
+      >查看简历<ArrowUpRight :size="16"
+    /></a>
+    <button
+      class="menu-button"
+      type="button"
+      aria-label="切换导航菜单"
+      :aria-expanded="menuOpen"
+      aria-controls="mobile-menu"
+      @click="menuOpen = !menuOpen"
+    >
+      <X v-if="menuOpen" :size="21" /><Menu v-else :size="21" />
     </button>
-
-    <nav v-if="menuOpen" class="mobile-nav" aria-label="移动端导航">
-      <a v-for="item in navItems" :key="item.href" :href="item.href" :aria-current="activeSection === item.href ? 'location' : undefined" @click="closeMenu">{{ item.label }}</a>
-      <a :href="resumeUrl" download @click="closeMenu">下载简历</a>
+    <nav
+      v-if="menuOpen"
+      id="mobile-menu"
+      class="mobile-nav glass-panel"
+      aria-label="移动端导航"
+    >
+      <a
+        v-for="item in navItems"
+        :key="item.href"
+        :href="item.href"
+        @click="menuOpen = false"
+        >{{ item.label }}</a
+      ><a :href="resumeUrl" target="_blank" rel="noreferrer">查看简历</a>
     </nav>
   </header>
-
   <main id="top">
-    <section class="intro" aria-labelledby="intro-title">
-      <HeroSignals />
-      <div class="code-backdrop" aria-hidden="true">
-        <div class="code-backdrop-rail">
-          <span>01&nbsp; // profile.ts</span>
-          <span>02&nbsp; const focus = [</span>
-          <span>03&nbsp; &nbsp; 'full-stack',</span>
-          <span>04&nbsp; &nbsp; 'agent systems'</span>
-          <span>05&nbsp; ]</span>
-          <span>06&nbsp; export default focus</span>
-        </div>
-        <div class="code-backdrop-source">
-          <div class="code-line"><span class="code-comment">// profile / systems.ts</span></div>
-          <div class="code-line"><span class="code-pink">import</span> { <span class="code-cyan">build</span> } <span class="code-pink">from</span> <span class="code-lime">'./systems'</span></div>
-          <div class="code-line"><span class="code-pink">const</span> <span class="code-cyan">engineer</span> = {</div>
-          <div class="code-line code-indent">name: <span class="code-lime">'Huang Keqing'</span>,</div>
-          <div class="code-line code-indent">focus: [<span class="code-lime">'full-stack'</span>, <span class="code-lime">'AI agents'</span>],</div>
-          <div class="code-line code-indent">status: <span class="code-lime">'building'</span></div>
-          <div class="code-line code-cursor">}</div>
-        </div>
-      </div>
-      <div class="intro-inner">
-        <span class="frame-corner frame-corner-top" aria-hidden="true"></span>
-        <span class="frame-corner frame-corner-bottom" aria-hidden="true"></span>
-        <div class="intro-copy" data-reveal>
-          <p class="eyebrow"><span></span> Me_HCK <b>/</b> 全栈开发 / AI 应用</p>
-          <h1 id="intro-title">黄钶卿</h1>
-          <p class="intro-lead">从业务需求到 AI 应用，交付可运行的软件产品。</p>
-          <p class="intro-summary">
-            软件工程本科应届毕业生，具备全栈开发与智能应用落地经验，关注需求分析、系统设计、开发部署及持续迭代的完整链路。
+    <section class="hero section" aria-labelledby="intro-title">
+      <div class="hero-main">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span></span> SOFTWARE ENGINEERING / CLASS OF 2027
           </p>
-          <p class="intro-identities"><span>退役军人</span><span>中共预备党员</span><span>2027 届毕业生</span></p>
-
-          <div class="intro-actions">
-            <a class="primary-button" href="#projects">
-              查看项目
-              <ArrowUpRight :size="18" />
-            </a>
-            <a class="icon-button" href="https://github.com/coisini-k" target="_blank" rel="noreferrer" aria-label="访问 GitHub" title="GitHub">
-              <GitBranch :size="20" />
-            </a>
+          <div class="hero-name-row">
+            <span class="hero-name">{{ content.profile.name }}</span
+            ><button
+              v-if="manageMode"
+              type="button"
+              class="edit-button"
+              aria-label="编辑个人信息"
+              @click="edit('profile')"
+            >
+              <Pencil :size="14" />
+            </button>
           </div>
-
-          <div class="contact-list" aria-label="联系信息">
-            <a href="mailto:2696897728@qq.com"><Mail :size="16" />2696897728@qq.com</a>
-            <a href="tel:15207627357"><Phone :size="16" />152 0762 7357</a>
-            <span><MapPin :size="16" />广东</span>
+          <h1 id="intro-title">
+            {{ content.profile.role.split("AI")[0]
+            }}<span v-if="content.profile.role.includes('AI')"
+              >AI{{
+                content.profile.role.split("AI").slice(1).join("AI")
+              }}</span
+            >
+          </h1>
+          <p class="hero-tagline">{{ content.profile.tagline }}</p>
+          <p class="hero-summary">{{ content.profile.summary }}</p>
+          <div class="identity-tags">
+            <span
+              v-for="identity in content.profile.identities"
+              :key="identity"
+              >{{ identity }}</span
+            >
+          </div>
+          <div class="hero-actions">
+            <a class="primary-button" href="#projects"
+              >探索我的项目<ArrowUpRight :size="17" /></a
+            ><a
+              class="secondary-button"
+              :href="`mailto:${content.profile.email}`"
+              ><Mail :size="16" />联系我</a
+            ><a
+              class="github-link"
+              href="https://github.com/Coisini-K"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="访问 GitHub"
+              ><GitBranch :size="21"
+            /></a>
           </div>
         </div>
-
-        <div class="portrait-wrap" data-reveal data-interactive>
-          <div class="portrait-accent" aria-hidden="true"></div>
-          <span class="portrait-coordinate" aria-hidden="true">PROFILE_01 / HKQ</span>
-          <img :src="profileImage" alt="黄钶卿个人照片" />
-          <div class="portrait-caption">
-            <span>广东科技学院</span>
-            <strong>软件工程 · 本科</strong>
+        <div class="hero-art">
+          <img
+            :src="illustrationUrl"
+            alt="蓝色玻璃界面中的 AI 智能体与流程编排概念插画"
+            width="875"
+            height="655"
+            fetchpriority="high"
+          />
+          <div class="art-label glass-panel">
+            <span class="status-dot"></span> 从想法，到可用的系统
+            <ArrowUpRight :size="15" />
           </div>
         </div>
       </div>
+      <div class="hero-card-toolbar">
+        <span>把技术能力，带进真实场景</span
+        ><button
+          class="add-button"
+          type="button"
+          aria-label="新增首页能力"
+          @click="edit('focusCards')"
+        >
+          <span>+</span>新增
+        </button>
+      </div>
+      <div class="focus-grid">
+        <article
+          v-for="(card, index) in content.focusCards"
+          :key="card.id"
+          class="focus-card glass-panel"
+          data-interactive
+        >
+          <div class="card-title">
+            <component :is="icons[index % 3]" :size="24" />
+            <h2>{{ card.title }}</h2>
+            <button
+              v-if="manageMode"
+              class="edit-button"
+              type="button"
+              :aria-label="`编辑${card.title}`"
+              @click="edit('focusCards', card)"
+            >
+              <Pencil :size="14" />
+            </button>
+          </div>
+          <p>{{ card.detail }}</p>
+        </article>
+      </div>
+      <a class="scroll-hint" href="#projects"
+        >向下探索 <ArrowDown :size="14"
+      /></a>
     </section>
-
-    <section id="education" class="section education-section" aria-labelledby="education-title">
-      <div class="section-heading">
-        <p class="section-kicker"><GraduationCap :size="17" /> Education & Service</p>
-        <h2 id="education-title">教育与服役经历</h2>
-      </div>
-      <div class="education-list">
-        <article v-for="(item, index) in education" :key="item.period" class="education-item" data-reveal :style="{ '--reveal-delay': `${index * 70}ms` }">
-          <p class="education-period">{{ item.period }}</p>
-          <div class="education-body">
-            <div class="education-title"><h3>{{ item.school }}</h3><span>{{ item.level }}</span></div>
-            <ul><li v-for="detail in item.details" :key="detail">{{ detail }}</li></ul>
+    <section id="projects" class="section" aria-labelledby="projects-title">
+      <SectionHeading
+        id="projects-title"
+        kicker="01 / SELECTED WORK"
+        title="项目经验"
+        description="从智能体系统，到前后端产品落地。"
+        @add="edit('projects')"
+      />
+      <div class="project-grid">
+        <article
+          v-for="(project, index) in content.projects"
+          :key="project.id"
+          class="project-card glass-panel"
+          data-interactive
+        >
+          <div class="project-card-top">
+            <span class="project-number"
+              >PROJECT / {{ String(index + 1).padStart(2, "0") }}</span
+            ><button
+              v-if="manageMode"
+              class="edit-button"
+              type="button"
+              :aria-label="`编辑${project.name}`"
+              @click="edit('projects', project)"
+            >
+              <Pencil :size="15" /></button
+            ><ArrowUpRight v-else :size="20" />
           </div>
+          <div
+            class="project-mini-visual"
+            :class="`project-visual-${index % 3}`"
+            aria-hidden="true"
+          >
+            <Workflow v-if="index % 3 === 0" :size="50" /><MapPin
+              v-else-if="index % 3 === 1"
+              :size="50"
+            /><ShieldCheck v-else :size="50" /><span
+              v-for="n in 5"
+              :key="n"
+              :style="{ '--n': n }"
+            ></span>
+          </div>
+          <p class="project-period">{{ project.period }}</p>
+          <h3>{{ project.name }}</h3>
+          <p class="project-subtitle">{{ project.subtitle }}</p>
+          <div class="tag-list">
+            <span v-for="tag in project.stack.slice(0, 4)" :key="tag">{{
+              tag
+            }}</span>
+          </div>
+          <button
+            class="project-detail-button"
+            type="button"
+            :aria-label="`查看${project.name}项目详情`"
+            @click="activeProject = project"
+          >
+            探索项目<ArrowRight :size="16" />
+          </button>
         </article>
       </div>
     </section>
-
-    <section id="experience" class="section experience-section" aria-labelledby="experience-title">
-      <div class="section-heading" data-reveal>
-        <p class="section-kicker"><BriefcaseBusiness :size="17" /> Experience</p>
-        <h2 id="experience-title">工作经历</h2>
-      </div>
-
-      <div class="experience-layout" data-reveal>
-        <div class="experience-meta">
-          <p>2025.03 - 2025.06</p>
-          <h3>广州晒展科技有限公司</h3>
-          <span>全栈开发 · 智能应用方向</span>
-        </div>
-        <ol class="achievement-list">
-          <li v-for="(item, index) in experience" :key="item.title">
-            <span class="achievement-number">0{{ index + 1 }}</span>
-            <div><h4>{{ item.title }}</h4><p>{{ item.detail }}</p></div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="projects" class="section projects-section" aria-labelledby="projects-title">
-      <div class="section-heading projects-heading" data-reveal>
-        <div>
-          <p class="section-kicker"><Code2 :size="17" /> Selected Work</p>
-          <h2 id="projects-title">项目经验</h2>
-        </div>
-        <p>从多智能体业务编排，到应急调度与视觉诊断，持续把复杂需求变成可运行的系统。</p>
-      </div>
-
-      <div class="project-list">
-        <article v-for="(project, index) in projects" :key="project.name" class="project-card" data-reveal data-interactive>
-          <div class="project-index">0{{ index + 1 }}</div>
-          <div class="project-main">
-            <p class="project-period">{{ project.period }}</p>
-            <h3>{{ project.name }}</h3>
-            <p class="project-subtitle">{{ project.subtitle }}</p>
-            <p class="project-description">{{ project.description }}</p>
-            <ul class="project-highlights">
-              <li v-for="highlight in project.highlights" :key="highlight">{{ highlight }}</li>
-            </ul>
-            <div class="tag-list" aria-label="项目技术栈">
-              <span v-for="item in project.stack" :key="item">{{ item }}</span>
+    <section id="ai" class="section" aria-labelledby="ai-title">
+      <SectionHeading
+        id="ai-title"
+        kicker="02 / AI ENGINEERING"
+        title="AI 工程"
+        description="智能体搭建、检索增强、流程编排与系统交付。"
+        @add="edit('aiCapabilities')"
+      />
+      <div class="ai-layout">
+        <div class="ai-list">
+          <article
+            v-for="(item, index) in content.aiCapabilities"
+            :key="item.id"
+            class="ai-card glass-panel"
+            data-interactive
+          >
+            <span class="icon-tile"
+              ><component
+                :is="[UsersRound, BookOpen, Workflow, CheckCheck][index % 4]"
+                :size="23"
+            /></span>
+            <div>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.detail }}</p>
+              <div class="mini-tags">
+                <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
+              </div>
             </div>
-          </div>
-          <a class="project-link" :href="project.url" target="_blank" rel="noreferrer" :aria-label="`访问${project.name}`" title="访问项目">
-            <ArrowUpRight :size="22" />
-          </a>
-        </article>
+            <button
+              v-if="manageMode"
+              class="edit-button"
+              type="button"
+              :aria-label="`编辑${item.title}`"
+              @click="edit('aiCapabilities', item)"
+            >
+              <Pencil :size="14" />
+            </button>
+          </article>
+        </div>
+        <SystemVisual />
       </div>
     </section>
-
-    <section id="skills" class="section skills-section" aria-labelledby="skills-title">
-      <div class="section-heading" data-reveal>
-        <p class="section-kicker"><Sparkles :size="17" /> Capabilities</p>
-        <h2 id="skills-title">专业技能</h2>
-      </div>
-
+    <section id="skills" class="section" aria-labelledby="skills-title">
+      <SectionHeading
+        id="skills-title"
+        kicker="03 / CAPABILITIES"
+        title="专业技能"
+        description="连接前后端、AI 应用与工程实践的技术积累。"
+        @add="edit('skillGroups')"
+      />
       <div class="skills-grid">
-        <article v-for="(group, index) in skillGroups" :key="group.title" class="skill-group" data-reveal data-interactive :style="{ '--reveal-delay': `${index % 3 * 65}ms` }">
-          <span class="skill-number">0{{ index + 1 }}</span>
-          <h3>{{ group.title }}</h3>
+        <article
+          v-for="(group, index) in content.skillGroups"
+          :key="group.id"
+          class="skill-card glass-panel"
+          data-interactive
+        >
+          <div class="card-title">
+            <span class="card-index">{{
+              String(index + 1).padStart(2, "0")
+            }}</span>
+            <h3>{{ group.title }}</h3>
+            <button
+              v-if="manageMode"
+              class="edit-button"
+              type="button"
+              :aria-label="`编辑${group.title}`"
+              @click="edit('skillGroups', group)"
+            >
+              <Pencil :size="14" />
+            </button>
+          </div>
+          <div class="skill-divider"></div>
           <ul>
-            <li v-for="item in group.items" :key="item">{{ item }}</li>
+            <li v-for="item in group.items" :key="item">
+              <Check :size="14" />{{ item }}
+            </li>
           </ul>
         </article>
       </div>
     </section>
-
-    <HonorArchive />
-
-    <section id="about" class="section about-section" aria-labelledby="about-title">
-      <div class="about-heading" data-reveal>
-        <p class="section-kicker"><UserRound :size="17" /> About</p>
-        <h2 id="about-title">自我评价</h2>
+    <section id="courses" class="section" aria-labelledby="courses-title">
+      <SectionHeading
+        id="courses-title"
+        kicker="04 / ACADEMIC FOUNDATION"
+        title="主修课程"
+        description="从计算机基础，到软件产品的完整开发流程。"
+        @add="edit('courses')"
+      />
+      <div class="courses-intro">
+        <BookOpen :size="19" /><span>{{ courseCount }} 门主修课程</span
+        ><span class="separator">/</span><span>软件工程 · 计算机应用技术</span>
       </div>
-      <div class="about-copy">
-        <article v-for="item in aboutPoints" :key="item.title" data-reveal>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.detail }}</p>
+      <div class="course-grid">
+        <article
+          v-for="(group, index) in content.courses"
+          :key="group.id"
+          class="course-card glass-panel"
+          data-interactive
+        >
+          <div class="course-top">
+            <span class="icon-tile"
+              ><component
+                :is="[Code2, Layers3, GraduationCap, Workflow][index % 4]"
+                :size="22" /></span
+            ><span class="card-index">{{
+              String(index + 1).padStart(2, "0")
+            }}</span
+            ><button
+              v-if="manageMode"
+              class="edit-button"
+              type="button"
+              :aria-label="`编辑${group.title}`"
+              @click="edit('courses', group)"
+            >
+              <Pencil :size="14" />
+            </button>
+          </div>
+          <h3>{{ group.title }}</h3>
+          <p>{{ group.detail }}</p>
+          <div class="tag-list course-tags">
+            <span v-for="course in group.items" :key="course">{{
+              course
+            }}</span>
+          </div>
         </article>
       </div>
     </section>
+    <section id="campus" class="section" aria-labelledby="campus-title">
+      <SectionHeading
+        id="campus-title"
+        kicker="05 / CAMPUS & COMMUNITY"
+        title="校园经历"
+        description="以专业参与实践，以责任回应集体。"
+        @add="edit('campus')"
+      />
+      <div class="campus-banner glass-panel">
+        <div>
+          <HeartHandshake :size="30" /><span
+            >在学习之外，持续参与，认真担当。</span
+          >
+        </div>
+        <p>
+          <strong>250<span>+</span></strong> 小时志愿服务
+        </p>
+      </div>
+      <div class="campus-grid">
+        <article
+          v-for="(item, index) in content.campus"
+          :key="item.id"
+          class="campus-card glass-panel"
+          data-interactive
+        >
+          <div class="campus-meta">
+            <span>{{ item.period }}</span
+            ><span>{{ String(index + 1).padStart(2, "0") }}</span>
+          </div>
+          <div class="card-title">
+            <h3>{{ item.title }}</h3>
+            <button
+              v-if="manageMode"
+              class="edit-button"
+              type="button"
+              :aria-label="`编辑${item.title}`"
+              @click="edit('campus', item)"
+            >
+              <Pencil :size="14" />
+            </button>
+          </div>
+          <p class="campus-role">{{ item.role }}</p>
+          <p>{{ item.detail }}</p>
+          <div class="mini-tags">
+            <span v-for="tag in item.tags" :key="tag">{{ tag }}</span>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section id="education" class="section" aria-labelledby="education-title">
+      <SectionHeading
+        id="education-title"
+        kicker="06 / EDUCATION & SERVICE"
+        title="教育与服役经历"
+        description="从服役历练，到软件工程学习与项目实践。"
+        @add="edit('education')"
+      />
+      <div class="education-timeline">
+        <article
+          v-for="item in content.education"
+          :key="item.id"
+          class="education-item glass-panel"
+        >
+          <span class="timeline-dot"></span>
+          <div class="education-meta">
+            <span class="icon-tile"
+              ><ShieldCheck
+                v-if="item.level.includes('服役')"
+                :size="22" /><GraduationCap v-else :size="22"
+            /></span>
+            <p>
+              {{ item.period }}<strong>{{ item.school }}</strong>
+            </p>
+            <span class="education-level">{{ item.level }}</span
+            ><button
+              v-if="manageMode"
+              class="edit-button"
+              type="button"
+              :aria-label="`编辑${item.school}${item.level}`"
+              @click="edit('education', item)"
+            >
+              <Pencil :size="14" />
+            </button>
+          </div>
+          <ul>
+            <li v-for="detail in item.details" :key="detail">{{ detail }}</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+    <section id="experience" class="section" aria-labelledby="experience-title">
+      <SectionHeading
+        id="experience-title"
+        kicker="07 / PROFESSIONAL EXPERIENCE"
+        title="工作经历"
+        description="AI 应用落地、全栈开发与业务系统交付。"
+        @add="edit('experience')"
+      />
+      <div class="work-company">
+        <BriefcaseBusiness :size="21" /><strong>{{
+          content.experienceMeta.company
+        }}</strong
+        ><span>{{ content.experienceMeta.period }}</span
+        ><span class="role-pill">{{ content.experienceMeta.role }}</span
+        ><button
+          v-if="manageMode"
+          class="edit-button"
+          type="button"
+          aria-label="编辑工作单位"
+          @click="edit('experienceMeta')"
+        >
+          <Pencil :size="14" />
+        </button>
+      </div>
+      <div class="work-grid">
+        <article
+          v-for="(item, index) in content.experience"
+          :key="item.id"
+          class="work-card glass-panel"
+          data-interactive
+        >
+          <component :is="workIcons[index % 4]" class="work-icon" :size="29" />
+          <div class="card-title">
+            <h3>{{ item.title }}</h3>
+            <button
+              v-if="manageMode"
+              class="edit-button"
+              type="button"
+              :aria-label="`编辑${item.title}`"
+              @click="edit('experience', item)"
+            >
+              <Pencil :size="14" />
+            </button>
+          </div>
+          <p>{{ item.detail }}</p>
+          <span class="work-bottom"
+            ><Check :size="15" />把开发能力转化为业务价值</span
+          >
+        </article>
+      </div>
+    </section>
+    <HonorArchive
+      :honors="content.honors"
+      :manage-mode="manageMode"
+      @add="edit('honors')"
+      @edit="(item) => edit('honors', item)"
+    />
+    <section id="about" class="section" aria-labelledby="about-title">
+      <SectionHeading
+        id="about-title"
+        kicker="09 / A LITTLE MORE ABOUT ME"
+        title="自我评价"
+        description="技术学习力、统筹能力与责任服务意识。"
+        @add="edit('aboutPoints')"
+      />
+      <div class="about-layout">
+        <div class="about-grid">
+          <article
+            v-for="item in content.aboutPoints"
+            :key="item.id"
+            class="about-card glass-panel"
+          >
+            <div class="card-title">
+              <ShieldCheck :size="25" />
+              <h3>{{ item.title }}</h3>
+              <button
+                v-if="manageMode"
+                class="edit-button"
+                type="button"
+                :aria-label="`编辑${item.title}`"
+                @click="edit('aboutPoints', item)"
+              >
+                <Pencil :size="14" />
+              </button>
+            </div>
+            <p>{{ item.detail }}</p>
+          </article>
+        </div>
+        <aside class="contact-card glass-panel">
+          <p class="section-kicker">LET’S CONNECT</p>
+          <h3>保持联系</h3>
+          <a class="primary-button" :href="`mailto:${content.profile.email}`"
+            >发送邮件<ArrowUpRight :size="17"
+          /></a>
+          <div class="contact-person">
+            <img
+              :src="profileImage"
+              :alt="`${content.profile.name}个人照片`"
+              width="50"
+              height="60"
+              loading="lazy"
+            />
+            <div>
+              <strong>{{ content.profile.name }}</strong
+              ><span>{{ content.profile.role }}</span>
+            </div>
+          </div>
+          <a :href="`mailto:${content.profile.email}`">{{
+            content.profile.email
+          }}</a
+          ><a :href="`tel:${content.profile.phone}`"
+            ><Phone :size="14" />{{ content.profile.phone }}</a
+          ><span class="contact-location"
+            ><MapPin :size="14" />{{ content.profile.location }}</span
+          >
+        </aside>
+      </div>
+    </section>
   </main>
-
   <footer class="site-footer">
     <div>
-      <strong>黄钶卿</strong>
-      <span>Me_HCK · 全栈开发与 AI 应用</span>
+      <a href="#top" class="footer-name"
+        >{{ content.profile.name }}<span> / </span> Portfolio</a
+      >
+      <p>持续学习，持续构建。</p>
     </div>
-    <span class="footer-status"><i></i> 持续学习，持续构建。</span>
-    <a href="mailto:2696897728@qq.com">一起聊聊 <ArrowUpRight :size="17" /></a>
+    <div class="footer-links">
+      <a :href="resumeUrl" target="_blank" rel="noreferrer"
+        >查看简历<ArrowUpRight :size="14" /></a
+      ><button
+        type="button"
+        :aria-pressed="manageMode"
+        @click="manageMode = !manageMode"
+      >
+        <LockKeyhole :size="13" />{{ manageMode ? "退出编辑视图" : "内容管理" }}
+      </button>
+    </div>
   </footer>
-
-  <aside class="utility-controls" aria-label="页面工具">
-    <a v-show="scrolled" class="back-to-top" href="#top" aria-label="返回页面顶部" title="返回顶部"><ArrowUp :size="18" aria-hidden="true" /></a>
-  </aside>
+  <a
+    v-show="scrolled"
+    href="#top"
+    class="back-to-top glass-panel"
+    aria-label="返回顶部"
+    ><ArrowUp :size="18"
+  /></a>
+  <ContentEditor
+    v-if="editorRequest"
+    :key="`${editorRequest.section}-${editorRequest.item?.id || 'new'}`"
+    :request="editorRequest"
+    @close="editorRequest = null"
+    @published="published"
+  />
+  <dialog
+    ref="projectDialog"
+    class="project-dialog glass-panel"
+    aria-labelledby="project-detail-title"
+    @cancel.prevent="closeProject"
+    @click="
+      (event) => {
+        if (event.target === projectDialog) closeProject();
+      }
+    "
+  >
+    <template v-if="activeProject"
+      ><button
+        class="modal-close"
+        type="button"
+        aria-label="关闭项目详情"
+        @click="closeProject"
+      >
+        <X :size="23" />
+      </button>
+      <p class="section-kicker">PROJECT DEEP DIVE</p>
+      <h2 id="project-detail-title">{{ activeProject.name }}</h2>
+      <p class="detail-subtitle">{{ activeProject.subtitle }}</p>
+      <p class="project-period">{{ activeProject.period }}</p>
+      <div class="project-flow glass-panel">
+        <template
+          v-for="(step, index) in activeProject.name.includes('SupplyMind')
+            ? [
+                '需求输入',
+                'Agent 协作',
+                '工具 / 知识检索',
+                '任务执行',
+                '结果输出',
+              ]
+            : activeProject.name.includes('交通')
+              ? ['应急任务', '派单建议', '路径规划', '人工复核', '调度反馈']
+              : ['图像采集', '缺陷检测', '质量判级', '知识检索', '诊断归档']"
+          :key="step"
+          ><span :class="{ 'flow-active': index === 2 }">{{ step }}</span
+          ><ChevronRight v-if="index < 4" :size="15"
+        /></template>
+      </div>
+      <p class="detail-description">{{ activeProject.description }}</p>
+      <ul class="detail-highlights">
+        <li v-for="highlight in activeProject.highlights" :key="highlight">
+          <Check :size="16" />{{ highlight }}
+        </li>
+      </ul>
+      <div class="tag-list">
+        <span v-for="tag in activeProject.stack" :key="tag">{{ tag }}</span>
+      </div>
+      <a
+        v-if="safeWebUrl(activeProject.url)"
+        class="primary-button detail-link"
+        :href="safeWebUrl(activeProject.url)"
+        target="_blank"
+        rel="noreferrer"
+        >访问项目<ExternalLink :size="16" /></a
+    ></template>
+  </dialog>
 </template>

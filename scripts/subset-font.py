@@ -23,7 +23,7 @@ if not LICENSE.exists():
 
 characters = set(range(0x20, 0x100)) | set(range(0x2000, 0x2070))
 for path in [ROOT / "index.html", *sorted((ROOT / "src").rglob("*"))]:
-    if path.suffix in {".html", ".vue", ".js", ".css"}:
+    if path.suffix in {".html", ".vue", ".js", ".css", ".json"}:
         characters.update(map(ord, path.read_text(encoding="utf-8")))
 
 font = TTFont(source, recalcTimestamp=False)
